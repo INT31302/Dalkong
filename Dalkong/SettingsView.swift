@@ -65,6 +65,8 @@ struct SettingsView: View {
                         updateLaunchAtLogin(enabled)
                     }
             }
+
+            UpdateSettingsSection(updater: AppUpdater.shared)
         }
         .formStyle(.grouped)
         // 캘린더가 많아도 창이 화면을 넘지 않도록 높이를 고정하고 폼 안에서 스크롤합니다.

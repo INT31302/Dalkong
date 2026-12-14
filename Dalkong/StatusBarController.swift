@@ -43,6 +43,9 @@ final class StatusBarController: NSObject, NSApplicationDelegate {
                 WidgetCenter.shared.reloadAllTimelines()
             }
         }
+
+        // 백그라운드 OTA 업데이트 확인
+        AppUpdater.shared.checkForUpdatesIfNeeded()
     }
 
     // MARK: - Widget URL Handling
@@ -119,6 +122,19 @@ final class StatusBarController: NSObject, NSApplicationDelegate {
         popover.performClose(nil)
 
         let menu = NSMenu()
+        let versionItem = menu.addItem(withTitle: "달콩 \(AppUpdater.shared.shortVersionLabel)", action: nil, keyEquivalent: "")
+        versionItem.isEnabled = false
+
+        let updateTitle: String
+        if let release = AppUpdater.shared.availableRelease {
+            updateTitle = "업데이트 설치 (\(release.tagName))…"
+        } else {
+            updateTitle = "업데이트 확인…"
+        }
+        let updateItem = menu.addItem(withTitle: updateTitle, action: #selector(checkForUpdatesFromMenu), keyEquivalent: "")
+        updateItem.target = self
+        menu.addItem(.separator())
+
         let settingsItem = menu.addItem(withTitle: "설정…", action: #selector(openSettingsFromMenu), keyEquivalent: ",")
         settingsItem.target = self
         menu.addItem(.separator())
@@ -133,6 +149,11 @@ final class StatusBarController: NSObject, NSApplicationDelegate {
 
     @objc private func openSettingsFromMenu() {
         openSettings()
+    }
+
+    @objc private func checkForUpdatesFromMenu() {
+        openSettings()
+        AppUpdater.shared.checkForUpdates(userInitiated: true)
     }
 
     func openSettings() {
